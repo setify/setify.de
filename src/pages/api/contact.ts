@@ -22,14 +22,15 @@ function redirect(path: string): Response {
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   const asJson = wantsJson(request);
-  let ip = 'unknown';
-  try {
-    ip = clientAddress || ip;
-  } catch {
-    /* clientAddress unavailable in this environment */
-  }
+  // Hinter dem Reverse Proxy (Traefik in Coolify) ist clientAddress die Proxy-IP,
+  // daher zuerst die vom Proxy gesetzten Header auswerten.
+  let ip = request.headers.get('x-real-ip')?.trim() || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
   if (ip === 'unknown') {
-    ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+    try {
+      ip = clientAddress || ip;
+    } catch {
+      /* clientAddress unavailable in this environment */
+    }
   }
 
   const rate = checkRateLimit(ip);

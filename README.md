@@ -1,6 +1,6 @@
 # setify.de
 
-Website von setify. Astro 7, Tailwind 4, GSAP, Lenis, Resend. Deploy auf Vercel.
+Website von setify. Astro 7, Tailwind 4, GSAP, Lenis, Resend. Deploy auf Coolify (Docker, `@astrojs/node` standalone).
 
 ## Entwicklung
 
@@ -34,17 +34,17 @@ Liste der IDs: `hero-visual`, `service-strategie`, `service-design`, `service-en
 Einrichtung:
 1. Resend-Account, Domain `setify.de` verifizieren (DKIM- und SPF-Einträge im DNS), API-Key erstellen.
 2. Cloudflare Turnstile Widget für `setify.de` anlegen, Site-Key und Secret notieren.
-3. Variablen in Vercel setzen (Production und Preview): `RESEND_API_KEY`, `RESEND_FROM`, `CONTACT_TO`, `TURNSTILE_SECRET_KEY`, `PUBLIC_TURNSTILE_SITE_KEY`.
+3. Variablen in Coolify unter Environment Variables setzen (`PUBLIC_TURNSTILE_SITE_KEY` als Build-Variable): `RESEND_API_KEY`, `RESEND_FROM`, `CONTACT_TO`, `TURNSTILE_SECRET_KEY`, `PUBLIC_TURNSTILE_SITE_KEY`.
 
 ## Deploy
 
-Vercel-Projekt mit diesem GitHub-Repo verbinden, Framework Astro wird erkannt. Jeder Push auf `main` deployt Production, jeder Branch bekommt eine Preview-URL.
+Coolify baut das Repo über das `Dockerfile` (Node 24, `@astrojs/node` im Standalone-Modus) und startet `node ./dist/server/entry.mjs` auf Port 4321. Traefik in Coolify übernimmt TLS und die Domains `setify.de` und `www.setify.de`. Jeder Push auf den konfigurierten Branch löst ein neues Deployment aus.
 
-Domainumzug: In Vercel `setify.de` und `www.setify.de` hinzufügen, DNS beim Registrar auf die angezeigten Werte setzen. Alte WordPress-Instanz erst nach erfolgreichem Umzug abschalten.
+Lokal testen: `pnpm build && HOST=0.0.0.0 PORT=4321 pnpm start`.
 
 ## Offen vor Livegang
 
 - Bilder für alle Platzhalter
 - Kundenzitate freigeben lassen (aktuell mit "Zitat zur Freigabe" markiert)
 - Datenschutzerklärung rechtlich prüfen lassen
-- Resend und Turnstile Keys in Vercel eintragen
+- Resend und Turnstile Keys in Coolify eintragen

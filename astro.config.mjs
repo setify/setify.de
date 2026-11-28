@@ -1,12 +1,12 @@
 import { defineConfig } from 'astro/config';
-import vercel from '@astrojs/vercel';
+import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://setify.de',
   output: 'static',
-  adapter: vercel(),
+  adapter: node({ mode: 'standalone' }),
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
