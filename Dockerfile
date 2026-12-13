@@ -1,10 +1,11 @@
 # Build- und Laufzeit-Image für Coolify (Astro + @astrojs/node standalone)
 FROM node:24-slim AS build
 WORKDIR /app
-RUN corepack enable && corepack prepare pnpm@10 --activate
+# pnpm-Version kommt aus "packageManager" in package.json
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable
 COPY package.json pnpm-lock.yaml .npmrc ./
-# TODO: auf --frozen-lockfile zurückstellen, sobald pnpm-lock.yaml neu erzeugt und committet ist
-RUN pnpm install --no-frozen-lockfile
+RUN pnpm install --frozen-lockfile
 COPY . .
 # PUBLIC_*-Variablen werden beim Build ins Frontend eingebettet
 ARG PUBLIC_TURNSTILE_SITE_KEY
