@@ -29,12 +29,12 @@ Liste der IDs: `hero-visual`, `service-strategie`, `service-design`, `service-en
 
 ## Kontaktformular
 
-`POST /api/contact` validiert mit Zod, prüft Cloudflare Turnstile, sendet über Resend an `CONTACT_TO` und eine Bestätigung an den Absender. Ohne `RESEND_API_KEY` läuft ein Dry-Run mit Log.
+`POST /api/contact` validiert mit Zod, prüft Cloudflare Turnstile, sendet über Resend an `CONTACT_TO` und eine Bestätigung an den Absender. In der Entwicklung läuft ohne `RESEND_API_KEY` ein Dry-Run mit Log. Im Produktions-Build antwortet die API mit 503, wenn `RESEND_API_KEY` oder `TURNSTILE_SECRET_KEY` fehlt.
 
 Einrichtung:
 1. Resend-Account, Domain `setify.de` verifizieren (DKIM- und SPF-Einträge im DNS), API-Key erstellen.
 2. Cloudflare Turnstile Widget für `setify.de` anlegen, Site-Key und Secret notieren.
-3. Variablen in Coolify unter Environment Variables setzen (`PUBLIC_TURNSTILE_SITE_KEY` als Build-Variable): `RESEND_API_KEY`, `RESEND_FROM`, `CONTACT_TO`, `TURNSTILE_SECRET_KEY`, `PUBLIC_TURNSTILE_SITE_KEY`.
+3. Variablen in Coolify unter Environment Variables setzen (`PUBLIC_TURNSTILE_SITE_KEY` als Build-Variable, alle anderen nur als Laufzeit-Variable): `RESEND_API_KEY`, `RESEND_FROM`, `CONTACT_TO`, `TURNSTILE_SECRET_KEY`, `PUBLIC_TURNSTILE_SITE_KEY`.
 
 ## Deploy
 

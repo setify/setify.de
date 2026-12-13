@@ -1,6 +1,7 @@
 export const prerender = false;
 
 import type { APIRoute } from 'astro';
+import { CONTACT_TO, RESEND_API_KEY, RESEND_FROM, TURNSTILE_SECRET_KEY } from 'astro:env/server';
 import { parseContactInput, formDataToObject } from '@/lib/contact-schema';
 import { sendContactEmails } from '@/lib/mail';
 import { verifyTurnstile } from '@/lib/turnstile';
@@ -54,19 +55,20 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return asJson ? json({ ok: true }) : redirect('/?sent=1#kontakt');
   }
 
-  const env = {
-    RESEND_API_KEY: import.meta.env.RESEND_API_KEY,
-    RESEND_FROM: import.meta.env.RESEND_FROM,
-    CONTACT_TO: import.meta.env.CONTACT_TO,
-  };
+  // In Produktion nie ohne Spam-Prüfung annehmen und nie Erfolg melden, wenn keine Mail rausgeht.
+  // Dry-Run und übersprungene Prüfung gibt es nur in der Entwicklung.
+  if (import.meta.env.PROD && (!RESEND_API_KEY || !TURNSTILE_SECRET_KEY)) {
+    console.error('[contact] RESEND_API_KEY oder TURNSTILE_SECRET_KEY fehlt, Anfrage abgelehnt');
+    return asJson ? json({ ok: false, message: 'Das Formular ist gerade nicht verfügbar. Bitte schreib uns direkt an mail@setify.de.' }, 503) : redirect('/?error=1#kontakt');
+  }
 
-  const turnstile = await verifyTurnstile(parsed.data.turnstileToken, import.meta.env.TURNSTILE_SECRET_KEY, ip);
+  const turnstile = await verifyTurnstile(parsed.data.turnstileToken, TURNSTILE_SECRET_KEY, ip);
   if (!turnstile.ok) {
     return asJson ? json({ ok: false, message: 'Die Spam-Prüfung ist fehlgeschlagen. Bitte lade die Seite neu und versuche es erneut.' }, 400) : redirect('/?error=1#kontakt');
   }
 
   try {
-    const result = await sendContactEmails(parsed.data, env);
+    const result = await sendContactEmails(parsed.data, { RESEND_API_KEY, RESEND_FROM, CONTACT_TO });
     return asJson ? json({ ok: true, dryRun: result.dryRun }) : redirect('/?sent=1#kontakt');
   } catch (err) {
     console.error('[contact] send failed', err);
