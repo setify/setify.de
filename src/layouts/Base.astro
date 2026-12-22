@@ -35,6 +35,17 @@ const { title, description, tone = 'dark', noindex } = Astro.props;
           document.documentElement.dataset.bannerState = 'dismissed';
       } catch (e) {}
     </script>
+    <!-- Reichweitenmessung mit Umami, selbst gehostet auf umami.setify.de.
+         Ohne Cookies. data-domains: nur die Live-Seite zaehlt, nicht localhost
+         oder Vorschauen. Seitenwechsel ueber den ClientRouter erfasst Umami
+         ueber die History-API. -->
+    <script
+      is:inline
+      defer
+      src="https://umami.setify.de/script.js"
+      data-website-id="260ab10e-ae3a-4164-8a14-28d6a8d19ef2"
+      data-domains="setify.de"
+    ></script>
     <ClientRouter />
     <slot name="head" />
   </head>
