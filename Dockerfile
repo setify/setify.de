@@ -4,7 +4,7 @@ WORKDIR /app
 # pnpm-Version kommt aus "packageManager" in package.json
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
-COPY package.json pnpm-lock.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 # PUBLIC_*-Variablen werden beim Build ins Frontend eingebettet

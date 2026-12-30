@@ -1,0 +1,5 @@
+# Sicherheits-Overrides: svgo 4.1.0 (über astro) zieht css-select 6 / css-what 7 und damit
+# verwundbare domutils < 4.1.0 / css-what < 8.1.0. Entfernen, sobald svgo selbst aktualisiert.
+overrides:
+  'svgo>css-select': ^7.0.0
+  'svgo>css-what': ^8.1.0
